@@ -1,25 +1,32 @@
-const float VTH_sup = 0.85;   // umbral de encendido (V)
-const float VTH_inf = 0.53;   // umbral de apagado (V)
-const int PIN_LED = 2;        // ajustar al pin usado
-const int PIN_SENAL = 34;     // entrada analógica (ajustar)
+const int pinSensor = 34;  // Entrada ADC
+const int pinLED = 27;     // Salida para el LED
+
+const float VTH_sup = 0.85;
+const float VTH_inf = 0.53;
 
 bool estadoLED = false;
 
-void actualizarLED(float senal) {
-  if (!estadoLED && senal >= VTH_sup) {
-    estadoLED = true;
-  } else if (estadoLED && senal <= VTH_inf) {
-    estadoLED = false;
-  }
-  digitalWrite(PIN_LED, estadoLED);
-}
-
 void setup() {
-  pinMode(PIN_LED, OUTPUT);
+    pinMode(pinSensor, INPUT);
+    pinMode(pinLED, OUTPUT);
+
+    // Permite medir un rango amplio de tensión en el ADC
+    analogSetPinAttenuation(pinSensor, ADC_11db);
+
+    digitalWrite(pinLED, LOW);
 }
 
 void loop() {
-  float senal = analogReadMilliVolts(PIN_SENAL) / 1000.0;
-  actualizarLED(senal);
-  delay(10);
+    float senal = analogReadMilliVolts(pinSensor) / 1000.0;
+
+    if (!estadoLED && senal >= VTH_sup) {
+        estadoLED = true;
+    }
+    else if (estadoLED && senal <= VTH_inf) {
+        estadoLED = false;
+    }
+
+    digitalWrite(pinLED, estadoLED ? HIGH : LOW);
+
+    delay(10);
 }
